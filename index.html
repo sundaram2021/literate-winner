@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>OPERATION BLACKOUT</title>
+<style>
+  :root{
+    --amber:#ffb03a; --amber-dim:#8a5a1c; --red:#ff3b30; --cyan:#4fd8e8;
+    --ink:#07090c; --paper:#e8e4dc;
+    --hud-font:"Rajdhani","DIN Alternate","Oswald",-apple-system,"Segoe UI",sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--paper);
+    font-family:var(--hud-font);-webkit-font-smoothing:antialiased;user-select:none;cursor:default}
+  #app{position:fixed;inset:0}
+  canvas#view{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #hud{position:absolute;inset:0;pointer-events:none;z-index:10;overflow:hidden}
+  #overlay{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center}
+  #overlay.hidden{display:none}
+  #boot{position:absolute;inset:0;z-index:30;background:#05070a;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:22px;transition:opacity .6s ease}
+  #boot.done{opacity:0;pointer-events:none}
+  #boot h1{font-size:clamp(28px,6vw,64px);letter-spacing:.42em;font-weight:700;
+    text-transform:uppercase;color:#f2ede4;text-indent:.42em}
+  #boot .sub{font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:#5d6773;text-transform:uppercase}
+  #bar{width:min(420px,60vw);height:2px;background:#1a1f26;overflow:hidden}
+  #bar i{display:block;height:100%;width:0%;background:var(--amber);
+    box-shadow:0 0 14px var(--amber);transition:width .25s ease}
+  #boot .task{font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:#8d949c;height:12px}
+  #err{position:absolute;inset:0;z-index:100;display:none;padding:40px;background:#0a0405;
+    font-family:var(--mono);font-size:12px;color:#ff8a80;white-space:pre-wrap;overflow:auto;line-height:1.6}
+  .noselect{user-select:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="view"></canvas>
+  <div id="hud"></div>
+  <div id="overlay" class="hidden"></div>
+  <div id="boot">
+    <h1>Operation Blackout</h1>
+    <div class="sub">Tactical Engagement Simulator</div>
+    <div id="bar"><i></i></div>
+    <div class="task" id="boot-task">initialising</div>
+  </div>
+  <pre id="err"></pre>
+</div>
+<script>
+// Installed BEFORE the module bundle so module-evaluation-time throws are visible
+// instead of producing a silent stall on the boot screen.
+(function () {
+  var shown = false;
+  function show(kind, msg, stack) {
+    if (shown) return; shown = true;
+    var el = document.getElementById('err');
+    if (!el) return;
+    el.style.display = 'block';
+    el.textContent = kind + '\n\n' + msg + '\n\n' + (stack || '');
+    var b = document.getElementById('boot'); if (b) b.classList.add('done');
+  }
+  window.__BLACKOUT_BOOTERR = null;
+  window.addEventListener('error', function (e) {
+    window.__BLACKOUT_BOOTERR = { msg: String(e.message || e.error), stack: e.error && e.error.stack };
+    show('LOAD ERROR', String(e.message || e.error), e.error && e.error.stack);
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e.reason;
+    window.__BLACKOUT_BOOTERR = { msg: String(r && r.message || r), stack: r && r.stack };
+    show('UNHANDLED REJECTION', String(r && r.message || r), r && r.stack);
+  });
+  // Storage is unavailable in sandboxed/opaque origins; give modules a safe shim
+  // rather than letting a module-scope read throw during evaluation.
+  try { window.localStorage.getItem('__probe'); }
+  catch (err) {
+    var mem = {};
+    try {
+      Object.defineProperty(window, 'localStorage', {
+        configurable: true,
+        value: {
+          getItem: function (k) { return k in mem ? mem[k] : null; },
+          setItem: function (k, v) { mem[k] = String(v); },
+          removeItem: function (k) { delete mem[k]; },
+          clear: function () { mem = {}; },
+          key: function (i) { return Object.keys(mem)[i] ?? null; },
+          get length() { return Object.keys(mem).length; },
+        },
+      });
+    } catch (e2) { /* nothing more we can do */ }
+  }
+})();
+</script>
+<script type="module" src="./dist/bundle.js"></script>
+</body>
+</html>

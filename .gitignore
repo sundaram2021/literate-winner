@@ -1,0 +1,15 @@
+# Build toolchain binary — fetched on demand by `npm run setup`
+tools/esbuild-pkg/esbuild.wasm
+
+# QA tooling (puppeteer + Chromium are large and machine-specific)
+qa/node_modules/
+qa/package-lock.json
+qa/shots/*.png
+qa/shots/REPORT.json
+
+# Versioned publish copies produced during development
+dist/blackout_v*.html
+
+node_modules/
+.DS_Store
+*.log
