@@ -13,3 +13,6 @@ dist/blackout_v*.html
 node_modules/
 .DS_Store
 *.log
+
+# marker written when the wasm bundler could not be fetched
+dist/.skip-build

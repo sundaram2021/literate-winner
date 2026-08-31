@@ -1,8 +1,28 @@
 #!/usr/bin/env node
 // Zero-install bundler: esbuild-wasm. Emits dist/bundle.js and dist/index.html
 const fs = require('fs'), p = require('path');
-const esbuild = require(p.join(__dirname, 'esbuild-pkg', 'lib', 'main.js'));
 const ROOT = p.join(__dirname, '..');
+
+// fetch-esbuild.cjs drops this marker when it could not obtain the wasm bundler
+// but a committed dist/bundle.js exists (e.g. a CI host with no egress). Pass the
+// prebuilt output through instead of failing the deploy.
+if (fs.existsSync(p.join(ROOT, 'dist', '.skip-build')) &&
+    fs.existsSync(p.join(ROOT, 'dist', 'bundle.js'))) {
+  const kb = (fs.statSync(p.join(ROOT, 'dist', 'bundle.js')).size / 1024).toFixed(0);
+  console.log('no bundler available - using committed dist/bundle.js (' + kb + 'kb)');
+  process.exit(0);
+}
+
+// Requiring esbuild-pkg reads esbuild.wasm eagerly, so check for it first and
+// give an actionable message rather than a raw ENOENT stack out of node:fs.
+const WASM = p.join(__dirname, 'esbuild-pkg', 'esbuild.wasm');
+if (!fs.existsSync(WASM)) {
+  console.error('tools/esbuild-pkg/esbuild.wasm is missing.');
+  console.error('Run `npm run setup` (or `node tools/fetch-esbuild.cjs`) first.');
+  process.exit(1);
+}
+
+const esbuild = require(p.join(__dirname, 'esbuild-pkg', 'lib', 'main.js'));
 const THREE = p.join(ROOT, 'vendor', 'three', 'three.module.js');
 const JSM = p.join(ROOT, 'vendor', 'three', 'jsm');
 

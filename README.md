@@ -32,13 +32,17 @@ assets in one 1.5 MB HTML document. Open it directly from disk, or host it anywh
 ### Rebuilding from source
 
 The build uses `esbuild-wasm`, so it needs no native binaries and no registry install.
-The 11 MB `.wasm` is the only thing not committed:
+The 11 MB `.wasm` is the only thing not committed — `npm run build` fetches it
+automatically on first run:
 
 ```bash
-npm run setup     # fetches tools/esbuild-pkg/esbuild.wasm once
-npm run build     # -> dist/bundle.js
-npm run check     # typecheck/bundle without writing
+npm run build     # fetches the bundler if needed -> dist/bundle.js + dist/blackout.html
+npm run check     # bundle without writing, to verify the tree compiles
+npm run setup     # fetch the bundler only
 ```
+
+If the host has no outbound network, the fetch degrades gracefully: it warns, leaves
+the committed `dist/bundle.js` in place, and exits 0 so a deploy still succeeds.
 
 Three.js r170 is vendored under `vendor/three/`, so the build is fully offline after setup.
 
