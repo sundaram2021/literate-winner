@@ -6,7 +6,12 @@ load time. There are no `.png`, `.glb`, `.wav` or `.mp3` files in this repositor
 
 **~53,600 lines of JavaScript across 120 modules.**
 
-![market street](qa/shots/03_market_street.png)
+![Al-Raqib Crossing market street](docs/market-street.png)
+
+*Above: the market lane at golden hour. Below: shaded interior of the customs compound —
+procedural concrete, wood plank and pipe runs. Both are unretouched headless captures.*
+
+![customs compound](docs/compound.png)
 
 ---
 
@@ -148,7 +153,7 @@ reasoned audio, and art direction with actual intent — inside those constraint
 ### Known gaps, measured not guessed
 
 - **Ground planes render untextured.** A UV-scale vs texture-repeat mismatch on the large
-  terrain quads. Diagnosed, not yet fixed — clearly visible in `qa/shots/05_*.png`.
+  terrain quads. Diagnosed, not yet fixed — clearly visible as the flat orange plane in the compound screenshot above.
 - **Visible texture tiling** on wood plank and concrete surfaces at mid distance. The noise
   is seam-continuous but the *features* repeat recognisably; needs per-instance UV offset
   variation or a detail-map breakup layer.
