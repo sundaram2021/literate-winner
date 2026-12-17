@@ -2,7 +2,7 @@
   "name": "operation-blackout",
   "version": "1.0.0",
   "private": true,
-  "description": "A AAA-styled first-person shooter built in Three.js with entirely procedural assets \u2014 no textures, models, or audio files.",
+  "description": "A AAA-styled first-person shooter built in Three.js with entirely procedural assets — no textures, models, or audio files.",
   "type": "module",
   "scripts": {
     "setup": "node tools/fetch-esbuild.cjs",
@@ -12,7 +12,10 @@
     "serve": "node tools/serve.cjs",
     "check": "node tools/fetch-esbuild.cjs && node tools/build.cjs --check --dev",
     "qa": "node qa/shots.cjs",
-    "vercel-build": "node tools/fetch-esbuild.cjs && node tools/build.cjs --single"
+    "vercel-build": "node tools/fetch-esbuild.cjs && node tools/build.cjs --single",
+    "stage:cloudflare": "node tools/stage-cloudflare.cjs",
+    "build:cloudflare": "npm run build && npm run stage:cloudflare",
+    "deploy:cloudflare": "npm run build:cloudflare && cf deploy ./cloudflare-dist"
   },
   "engines": {
     "node": ">=18"
