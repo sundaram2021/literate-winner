@@ -16,3 +16,7 @@ node_modules/
 
 # marker written when the wasm bundler could not be fetched
 dist/.skip-build
+
+# Cloudflare deployment output and local CLI state
+cloudflare-dist/
+.cloudflare/
