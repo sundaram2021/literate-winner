@@ -50,6 +50,34 @@ the committed `dist/bundle.js` in place, and exits 0 so a deploy still succeeds.
 
 Three.js r170 is vendored under `vendor/three/`, so the build is fully offline after setup.
 
+### Deploy to Cloudflare Workers (Free)
+
+The game needs no Worker script or server runtime. Use the Cloudflare CLI's
+assets-only deployment to serve the HTML and JavaScript bundle directly.
+With an authenticated, current `cf` CLI, run:
+
+```bash
+npm run deploy:cloudflare
+```
+
+This rebuilds the game using the existing build pipeline, then stages only
+`index.html`, `dist/bundle.js`, and `_headers` into `cloudflare-dist/`.
+The CLI deploys that directory as a Worker named `operation-blackout`
+(from `package.json`). There are no required secrets or database bindings.
+
+To deploy the already committed game bundle without downloading the compiler:
+
+```bash
+npm run stage:cloudflare
+cf deploy ./cloudflare-dist
+```
+
+For a non-uploading check with a recent CLI, run
+`cf deploy ./cloudflare-dist --dry-run` after staging.
+Static asset requests are free and unlimited under
+[Cloudflare's static asset pricing](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/).
+The existing Vercel deployment and local development commands are unchanged.
+
 ### Controls
 
 | | |
